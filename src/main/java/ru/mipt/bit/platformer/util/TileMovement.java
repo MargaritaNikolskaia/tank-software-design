@@ -1,14 +1,12 @@
 package ru.mipt.bit.platformer.util;
 
 import com.badlogic.gdx.maps.tiled.TiledMapTileLayer;
-import com.badlogic.gdx.math.GridPoint2;
 import com.badlogic.gdx.math.Interpolation;
-import com.badlogic.gdx.math.Rectangle;
+import ru.mipt.bit.platformer.entities.MovableEntity;
 
-import static ru.mipt.bit.platformer.util.GdxGameUtils.moveRectangleAtTileCenter;
+import static ru.mipt.bit.platformer.util.utils.GeometryUtils.calculateTileCenter;
 
 public class TileMovement {
-
     private final TiledMapTileLayer tileLayer;
     private final Interpolation interpolation;
 
@@ -17,20 +15,36 @@ public class TileMovement {
         this.interpolation = interpolation;
     }
 
-    public Rectangle moveRectangleBetweenTileCenters(Rectangle rectangle, GridPoint2 fromTileCoordinates, GridPoint2 toTileCoordinates, float progress) {
-        moveRectangleAtTileCenter(tileLayer, rectangle, fromTileCoordinates);
-        float fromTileBottomLeftX = rectangle.x;
-        float fromTileBottomLeftY = rectangle.y;
+    public void updateEntityPosition(MovableEntity entity) {
+        var fromPos = calculateTileCenter(tileLayer, entity.getCurrentCoordinates());
+        var toPos = calculateTileCenter(tileLayer, entity.getTargetCoordinates());
+        
+        float progress = entity.getMovementProgress();
+        float x = interpolate(fromPos.x, toPos.x, progress);
+        float y = interpolate(fromPos.y, toPos.y, progress);
+        
+        var bounds = entity.getBounds();
+        bounds.setPosition(x - bounds.width / 2, y - bounds.height / 2);
+    }
 
-        moveRectangleAtTileCenter(tileLayer, rectangle, toTileCoordinates);
-        float toTileBottomLeftX = rectangle.x;
-        float toTileBottomLeftY = rectangle.y;
+    public void completeMovement(MovableEntity entity) {
+        if (isMovementComplete(entity)) {
+            entity.setCurrentCoordinates(entity.getTargetCoordinates());
+        }
+    }
 
-        float intermediateBottomLeftX = interpolation.apply(fromTileBottomLeftX, toTileBottomLeftX, progress);
-        float intermediateBottomLeftY = interpolation.apply(fromTileBottomLeftY, toTileBottomLeftY, progress);
+    public boolean isMovementComplete(MovableEntity entity) {
+        return entity.getMovementProgress() >= 0.999f;
+    }
 
-        return rectangle
-                .setX(intermediateBottomLeftX)
-                .setY(intermediateBottomLeftY);
+    public void updateProgress(MovableEntity entity, float deltaTime, float speed) {
+        if (!isMovementComplete(entity)) {
+            float newProgress = entity.getMovementProgress() + deltaTime / speed;
+            entity.setMovementProgress(Math.min(newProgress, 1.0f));
+        }
+    }
+
+    private float interpolate(float from, float to, float progress) {
+        return interpolation.apply(from, to, progress);
     }
 }

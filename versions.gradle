@@ -1,5 +1,5 @@
 def versions = [:]
-versions.gdx = '1.9.11'
+versions.gdx = '1.11.0'
 
 def deps = [:]
 
@@ -7,6 +7,7 @@ def gdx = [:]
 gdx.gdx = "com.badlogicgames.gdx:gdx:$versions.gdx"
 gdx.backend_lwjgl3 = "com.badlogicgames.gdx:gdx-backend-lwjgl3:$versions.gdx"
 gdx.platform_desktop = "com.badlogicgames.gdx:gdx-platform:$versions.gdx:natives-desktop"
+gdx.platform_arm64 = "com.badlogicgames.gdx:gdx-platform:$versions.gdx:natives-arm64-v8a"
 deps.gdx = gdx
 
 ext.deps = deps
